@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kasir Warung Juara</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* Pengaturan variabel warna utama agar mudah dikelola */
+        :root {
+            --primary-gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            --accent-color: #f43f5e;
+            --bg-soft: #f8fafc;
+            --glass-bg: rgba(255, 255, 255, 0.9);
+        }
+
+        body { 
+            background-color: var(--bg-soft); 
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: #1e293b;
+        }
+
+        /* Styling area Header (Dashboard bagian atas) */
+        .dashboard-header {
+            background: var(--primary-gradient);
+            padding: 40px 0 60px 0;
+            color: white;
+            border-bottom-left-radius: 40px;
+            border-bottom-right-radius: 40px;
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.2);
+        }
+
+        /* Kotak statistik (Total Pesanan & Omzet) */
+        .stat-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 15px;
+            transition: 0.3s;
+            position: relative;
+        }
+
+        /* Tombol kecil untuk meriset data angka di dashboard */
+        .btn-reset-data {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            border-radius: 8px;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-reset-data:hover { background: #f43f5e; transform: scale(1.1); }
+
+        /* Styling tombol kategori (Makanan, Minuman, dll) */
+        .nav-pills .nav-link {
+            background: white;
+            color: #64748b;
+            border-radius: 12px;
+            margin-right: 10px;
+            font-weight: 600;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            border: 1px solid transparent;
+        }
+        .nav-pills .nav-link.active {
+            background: var(--primary-gradient);
+            color: white;
+        }
+
+        /* Desain kartu menu makanan/minuman */
+        .menu-wrapper {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .menu-card {
+            background: white;
+            border-radius: 24px;
+            border: none;
+            overflow: hidden;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05);
+            transition: 0.3s;
+            height: 100%;
+        }
+        .menu-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+        }
+        .menu-img-container {
+            position: relative;
+            overflow: hidden;
+        }
+        .menu-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            transition: 0.5s;
+        }
+        .menu-card:hover .menu-img { transform: scale(1.1); }
+        
+        .price-badge {
+            background: #f1f5f9;
+            color: #6366f1;
+            padding: 6px 14px;
+            border-radius: 10px;
+            font-weight: 800;
+            font-size: 1.1rem;
+        }
+
+        /* Area keranjang belanja (Panel kanan) */
+        .checkout-container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            border: 1px solid rgba(255,255,255,0.5);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.08);
+            position: sticky; /* Agar panel tetap terlihat saat scroll */
+            top: 20px;
+        }
+
+        /* Item di dalam keranjang */
+        .cart-item {
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 12px;
+            margin-bottom: 12px;
+            border: 1px solid #f1f5f9;
+        }
+
+        .note-input {
+            border: none;
+            background: #ffffff;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            padding: 4px 8px;
+            width: 100%;
+            margin-top: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        /* Tombol aksi (Bayar, Batal, dll) */
+        .btn-action {
+            border-radius: 14px;
+            padding: 12px;
+            font-weight: 700;
+            transition: 0.3s;
+            border: none;
+        }
+        .btn-confirm { background: var(--primary-gradient); color: white; }
+        .btn-confirm:hover { opacity: 0.9; transform: scale(1.02); }
+
+        .qty-btn {
+            width: 30px; height: 30px; border-radius: 8px; border: none;
+            background: white; color: #6366f1; font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        /* --- STYLING KHUSUS STRUK (Hanya muncul saat print) --- */
+        #receipt-print { display: none; } /* Sembunyikan di layar monitor */
+
+        @media print {
+            body * { visibility: hidden; } /* Sembunyikan semua elemen di kertas */
+            #receipt-print, #receipt-print * { visibility: visible; } /* Tampilkan struk saja */
+            #receipt-print {
+                display: block !important;
+                position: absolute;
+                left: 0; top: 0;
+                width: 58mm; /* Sesuaikan dengan lebar kertas thermal kasir */
+                font-family: 'Courier New', monospace; /* Font khas struk */
+                color: black;
+            }
+        }
+        .receipt-header { text-align: center; border-bottom: 1px dashed #000; padding-bottom: 5px; margin-bottom: 5px; }
+        .receipt-item { display: flex; justify-content: space-between; font-size: 12px; }
+        .receipt-note { font-size: 10px; font-style: italic; margin-bottom: 5px; padding-left: 5px; }
+        .receipt-total { border-top: 1px dashed #000; margin-top: 5px; padding-top: 5px; font-weight: bold; }
+        .receipt-footer { text-align: center; margin-top: 10px; font-size: 10px; }
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+    @media (max-width: 992px) { .checkout-container { position: static; margin-top: 30px; } }
+</style>
+</head>
+<body>
+
+    <div id="receipt-print"></div>
+
+    <header class="dashboard-header animate__animated animate__fadeIn">
+        <!-- container untuk bagian header -->
+        <div class="container">
+            <!-- baris 1 -->
+            <div class="row align-items-center">
+                <!-- kolom 1 (6) -->
+                <div class="col-md-6 mb-4 mb-md-0">
+                    <!-- untuk nama warung dan live clock -->
+                    <h1 class="fw-800 mb-1">Warung Juara <span class="fw-300"></span></h1>
+                    <p class="opacity-75 mb-0" id="liveClock"></p> </div>
+                    <!-- kolom 2 (6) -->
+                    <div class="col-md-6">
+                        <!-- baris 2 (didalam kolom 2) -->
+                        <div class="row g-3">
+                            <!-- kolom 3 (6) -->
+                            <div class="col-6">
+                                <!-- menggunakan card -->
+                                <div class="stat-card">
+                                    <!-- tombol untuk reset data -->
+                                    <button class="btn-reset-data" onclick="resetStats('orders')"><i class="bi bi-trash"></i></button>
+                                    <!-- untuk kolom total pesanan -->
+                                    <small class="d-block opacity-75">Total Pesanan</small>
+                                    <span class="fs-4 fw-bold" id="stat-pesanan">0</span>
+                                </div>
+                            </div>
+                            <!-- kolom 4 (6) -->
+                            <div class="col-6">
+                                <!-- menggunakan card -->
+                                <div class="stat-card">
+                                    <!-- untuk button atau tombol reset data -->
+                                    <button class="btn-reset-data" onclick="resetStats('omzet')"><i class="bi bi-trash"></i></button>
+                                    <!-- untuk kolom omzet hari ini -->
+                                    <small class="d-block opacity-75">Omzet Hari Ini</small>
+                                    <span class="fs-4 fw-bold" id="stat-omzet">Rp 0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- container untuk bagian menu -->
+        <main class="container" style="margin-top: -30px;">
+            <!-- row 1 -->
+            <div class="row g-4">
+                <!-- kolom 8 -->
+                <div class="col-lg-8">
+                    <nav class="nav nav-pills mb-4 scroll-category">
+                        <button class="nav-link active" onclick="filterMenu('all', this)">Semua Menu</button>
+                        <button class="nav-link" onclick="filterMenu('makanan', this)">Makanan</button>
+                        <button class="nav-link" onclick="filterMenu('minuman', this)">Minuman</button>
+                        <button class="nav-link" onclick="filterMenu('ekstra', this)">Ekstra</button>
+                    </nav>
+                    <!-- row 2 -->
+                    <div class="row g-4" id="menuGrid">
+                        <!-- kolom 6 -->
+                        <!-- data cat berguna untuk menggolongkan kategori "makanan, minuman, dan ekstra" -->
+                        <div class="col-md-6 menu-wrapper" data-cat="makanan">
+                            <!-- onclick = berguna pada saat menu dimasukkan ke dalam keranjang (yang mengatur apa saja yang muncul pada blog keranjang-->
+                            <div class="menu-card animate__animated animate__fadeInUp" onclick="addItem('Ayam Andaliman Juara', 12000, 'makanan')">
+                                <div class="menu-img-container">
+                                    <img src="gambar/ayam.jpeg" class="menu-img">
+                                </div>
+                                <!-- untuk mengatur tampilan menu -->
+                                <div class="p-4 d-flex justify-content-between align-items-center">
+                                    <h5 class="fw-bold mb-0">Ayam Andaliman Juara</h5>
+                                    <div class="price-badge">12.000</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- kolom 6 -->
+                        <div class="col-md-6 menu-wrapper" data-cat="makanan">
+                            <div class="menu-card animate__animated animate__fadeInUp" onclick="addItem('Bakso Mie Putih Juara', 8000, 'makanan')">
+                                <div class="menu-img-container">
+                                    <img src="gambar/bakso.jpeg" class="menu-img">
+                                </div>
+                                <div class="p-4 d-flex justify-content-between align-items-center">
+                                    <h5 class="fw-bold mb-0">Bakso Mie Putih Juara</h5>
+                                    <div class="price-badge">8.000</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- kolom 6 -->
+                        <div class="col-md-6 menu-wrapper" data-cat="makanan">
+                            <div class="menu-card animate__animated animate__fadeInUp" onclick="addItem('Bakso Indomie Juara', 10000, 'makanan')">
+                                <div class="menu-img-container">
+                                    <img src="gambar/bakso indomie.jpeg" class="menu-img">
+                                </div>
+                                <div class="p-4 d-flex justify-content-between align-items-center">
+                                    <h5 class="fw-bold mb-0">Bakso Indomie Juara</h5>
+                                    <div class="price-badge">10.000</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 menu-wrapper" data-cat="makanan">
+                            <div class="menu-card animate__animated animate__fadeInUp" onclick="addItem('Bakso Kosong Juara', 8000, 'makanan')">
+                                <div class="menu-img-container">
+                                    <img src="gambar/bakso.png" class="menu-img">
+                                </div>
+                                <div class="p-4 d-flex justify-content-between align-items-center">
+                                    <h5 class="fw-bold mb-0">Bakso Kosong Juara</h5>
+                                    <div class="price-badge">8.000</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 menu-wrapper" data-cat="makanan">
+                            <div class="menu-card animate__animated animate__fadeInUp" onclick="addItem('Mie Ayam', 8000, 'makanan')">
+                                <div class="menu-img-container">
+                                    <img src="gambar/mie ayam.jpg" class="menu-img">
+                                </div>
+                                <div class="p-4 d-flex justify-content-between align-items-center">
+                                    <h5 class="fw-bold mb-0">Mie Ayam</h5>
+                                    <div class="price-badge">8.000</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 menu-wrapper" data-cat="makanan">
+                            <div class="menu-card animate__animated animate__fadeInUp" onclick="addItem('Mie Ayam Bakso', 10000, 'makanan')">
+                                <div class="menu-img-container">
+                                    <img src="gambar/mie ayam bakso.jpg" class="menu-img">
+                                </div>
+                                <div class="p-4 d-flex justify-content-between align-items-center">
+                                    <h5 class="fw-bold mb-0">Mie Ayam Bakso</h5>
+                                    <div class="price-badge">10.000</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4 menu-wrapper" data-cat="minuman">
+                            <div class="menu-card animate__animated animate__fadeInUp" onclick="addItem('Es Teh Manis', 5000, 'minuman')">
+                                <div class="menu-img-container">
+                                    <img src="gambar/mandi.jpg" class="menu-img">
+                                </div>
+                                <div class="p-3 d-flex justify-content-between align-items-center">
+                                    <h6 class="fw-bold mb-0">Es Teh Manis</h6>
+                                    <div class="price-badge" style="font-size: 0.9rem;">5.000</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4 menu-wrapper" data-cat="minuman">
+                            <div class="menu-card animate__animated animate__fadeInUp" onclick="addItem('Teh Manis', 7000, 'minuman')">
+                                <div class="menu-img-container">
+                                    <img src="gambar/teh.png" class="menu-img">
+                                </div>
+                                <div class="p-3 d-flex justify-content-between align-items-center">
+                                    <h6 class="fw-bold mb-0">Teh Manis</h6>
+                                    <div class="price-badge" style="font-size: 0.9rem;">5.000</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4 menu-wrapper" data-cat="minuman">
+                            <div class="menu-card animate__animated animate__fadeInUp" onclick="addItem('Es Kosong', 7000,'minuman')">
+                                <div class="menu-img-container">
+                                    <img src="gambar/es kosong.jpg" class="menu-img">
+                                </div>
+                                <div class="p-3 d-flex justify-content-between align-items-center">
+                                    <h6 class="fw-bold mb-0">Es Kosong</h6>
+                                    <div class="price-badge" style="font-size: 0.9rem;">2.000</div>
+                                </div>
+                            </div>
+                        </div>
+
+
+
+                        <div class="col-md-3 menu-wrapper" data-cat="ekstra">
+                            <div class="menu-card animate__animated animate__fadeInUp" onclick="addItem('Nasi', 3000, 'ekstra')">
+                                <div class="p-3 d-flex justify-content-between align-items-center">
+                                    <h6 class="fw-bold mb-0">Nasi</h6>
+                                    <div class="price-badge" style="font-size: 0.9rem;">3.000</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 menu-wrapper" data-cat="ekstra">
+                            <div class="menu-card animate__animated animate__fadeInUp" onclick="addItem('Sambal', 3000,'ekstra')">
+                                <div class="p-3 d-flex justify-content-between align-items-center">
+                                    <h6 class="fw-bold mb-0">Sambal</h6>
+                                    <div class="price-badge" style="font-size: 0.9rem;">3.000</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 menu-wrapper" data-cat="ekstra">
+                            <div class="menu-card animate__animated animate__fadeInUp" onclick="addItem('Ayam', 7000, 'ekstra')">
+                                <div class="p-3 d-flex justify-content-between align-items-center">
+                                    <h6 class="fw-bold mb-0">Ayam</h6>
+                                    <div class="price-badge" style="font-size: 0.9rem;">7.000</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 menu-wrapper" data-cat="ekstra">
+                            <div class="menu-card animate__animated animate__fadeInUp" onclick="addItem('Es', 2000, 'ekstra')">
+                                <div class="p-3 d-flex justify-content-between align-items-center">
+                                    <h6 class="fw-bold mb-0">Es</h6>
+                                    <div class="price-badge" style="font-size: 0.9rem;">2.000</div>
+                                </div>
+                            </div>
+                        </div>
+
+
+
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="checkout-container p-4 animate__animated animate__fadeInRight">
+                        <h5 class="fw-800 mb-4 d-flex justify-content-between">
+                            Order Detail 
+                            <span class="badge bg-soft text-primary rounded-pill fs-6" id="cartCount">0</span>
+                        </h5>
+
+                        <div class="mb-4">
+                            <!-- button grup -->
+                            <div class="btn-group w-100 mb-3" role="group">
+                                <input type="radio" class="btn-check" name="orderType" id="dineIn" checked onclick="toggleTable(true)">
+                                <label class="btn btn-outline-primary btn-action" for="dineIn">Dine In</label>
+                                <input type="radio" class="btn-check" name="orderType" id="takeAway" onclick="toggleTable(false)">
+                                <label class="btn btn-outline-primary btn-action" for="takeAway">Take Away</label>
+                            </div>
+                            <input type="text" id="custName" class="form-control form-control-lg border-0 bg-light mb-2 fs-6" placeholder="Nama Pelanggan">
+                            <input type="number" id="tableNo" class="form-control form-control-lg border-0 bg-light fs-6" placeholder="No Meja">
+                        </div>
+
+                        <div id="cartBody" style="min-height: 150px; max-height: 300px; overflow-y: auto;" class="mb-4">
+                            <div class="text-center opacity-50 py-5">
+                                <i class="bi bi-cart3 fs-1 d-block mb-2"></i>
+                                Belum ada pesanan
+                            </div>
+                        </div>
+
+                        <div class="bg-light rounded-4 p-3 mb-4">
+                            <!-- agar berada di sebelah kanan -->
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted">Subtotal</span>
+                                <span class="fw-bold" id="subTotal">Rp 0</span>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <h5 class="fw-800 text-primary mb-0">TOTAL</h5>
+                                <h5 class="fw-800 text-primary mb-0" id="totalPrice" data-val="0">Rp 0</h5>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="fw-bold mb-2 small d-block text-muted">Metode Pembayaran:</label>
+                            <!-- menggunakan button grup -->
+                            <div class="btn-group w-100" role="group">
+                                <input type="radio" class="btn-check" name="payMethod" id="payCash" checked onclick="togglePayMethod('cash')">
+                                <label class="btn btn-outline-primary btn-action" for="payCash">
+                                    <i class="bi bi-cash-stack"></i> Tunai
+                                </label>
+
+                                <input type="radio" class="btn-check" name="payMethod" id="payQris" onclick="togglePayMethod('qris')">
+                                <label class="btn btn-outline-primary btn-action" for="payQris">
+                                    <i class="bi bi-qr-code-scan"></i> QRIS
+                                </label>
+                            </div>
+                        </div>
+
+                        <div id="areaCash">
+                            <input type="number" id="inputPay" class="form-control form-control-lg text-center fw-800 border-2 mb-2" placeholder="Nominal Bayar" oninput="calculateChange()">
+                            <div class="d-flex justify-content-between fw-bold mb-4 px-2">
+                                <span>Kembali:</span>
+                                <span class="text-success" id="textChange">Rp 0</span>
+                            </div>
+                        </div>
+
+                        <div id="areaQris" style="display: none;" class="text-center bg-white p-3 rounded-4 mb-3 border shadow-sm">
+                            <small class="text-muted d-block mb-2">Scan QRIS Warung Juara</small>
+
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=WARUNG_JUARA" 
+                            alt="QRIS" 
+                            class="img-fluid" 
+                            style="width: 160px; border: 5px solid white;">
+
+                            <p class="mt-2 mb-0 fw-bold text-primary">A.N WARUNG JUARA</p>
+                        </div>
+
+
+                        <button class="btn btn-confirm w-100 btn-action fs-5 mb-2" onclick="checkoutProcess()">
+                            BAYAR & CETAK
+                        </button>
+                        <button class="btn btn-link w-100 text-muted text-decoration-none fw-600" onclick="resetForm()">
+                            Batal
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-5">
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm rounded-4">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <h5 class="fw-bold mb-0">Riwayat Pesanan Hari Ini</h5>
+                                <button class="btn btn-outline-danger btn-sm" onclick="clearOrderHistory()">
+                                    <i class="bi bi-trash"></i> Hapus Semua Riwayat
+                                </button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Waktu</th>
+                                            <th>Pelanggan</th>
+                                            <th>Pesanan</th>
+                                            <th>Total</th>
+                                            <th>Metode</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="historyBody">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+        <script>
+// Inisialisasi variabel data dengan penanganan error localStorage
+            let omzet = 0;
+            let orders = 0;
+            let cart = [];
+
+            try {
+    // Cek apakah localStorage bisa diakses
+                omzet = parseInt(localStorage.getItem('wj_omzet')) || 0;
+                orders = parseInt(localStorage.getItem('wj_orders')) || 0;
+            } catch (e) {
+                console.warn("Akses localStorage ditolak oleh browser. Data tidak akan tersimpan secara permanen.");
+            }
+
+// 1. UPDATE UI & CLOCK
+            function updateUI() {
+                const statOmzet = document.getElementById('stat-omzet');
+                const statPesanan = document.getElementById('stat-pesanan');
+                
+                if (statOmzet) statOmzet.innerText = "Rp " + omzet.toLocaleString('id-ID');
+                if (statPesanan) statPesanan.innerText = orders;
+
+                const now = new Date();
+                const liveClock = document.getElementById('liveClock');
+                if (liveClock) {
+                    liveClock.innerText = now.toLocaleDateString('id-ID', { 
+                        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' 
+                    }) + ' | ' + now.toLocaleTimeString();
+                }
+            }
+// Jalankan update pertama kali
+            updateUI();
+            setInterval(updateUI, 1000);
+
+// 2. FILTER MENU
+            function filterMenu(cat, btn) {
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                btn.classList.add('active');
+                document.querySelectorAll('.menu-wrapper').forEach(item => {
+                    item.style.display = (cat === 'all' || item.dataset.cat === cat) ? 'block' : 'none';
+                });
+            }
+
+// 3. CART LOGIC
+            function addItem(nama, harga, kategori) {
+                cart.push({ nama, harga, qty: 1, note: '', kategori: kategori }); 
+                renderCart();
+            }
+
+            function updateQty(index, delta) {
+                cart[index].qty += delta;
+                if (cart[index].qty < 1) cart.splice(index, 1);
+                renderCart();
+            }
+
+            function updateNote(index, value) {
+                cart[index].note = value;
+            }
+
+            function renderCart() {
+                const body = document.getElementById('cartBody');
+                const count = document.getElementById('cartCount');
+                let total = 0;
+
+                if (cart.length === 0) {
+                    body.innerHTML = `<div class="text-center opacity-50 py-5"><i class="bi bi-cart3 fs-1 d-block mb-2"></i>Belum ada pesanan</div>`;
+                    count.innerText = "0";
+                } else {
+                    body.innerHTML = '';
+                    cart.forEach((item, i) => {
+                        let sub = item.harga * item.qty;
+                        total += sub;
+                        let noteInputHtml = item.kategori !== 'ekstra' 
+                        ? `<input type="text" class="note-input" placeholder="Tambah catatan" value="${item.note}" oninput="updateNote(${i}, this.value)">`
+                        : ''; 
+
+                        body.innerHTML += `
+                        <div class="cart-item animate__animated animate__fadeIn">
+                        <div class="d-flex justify-content-between align-items-center">
+                        <div style="width: 55%">
+                        <div class="fw-bold small">${item.nama}</div>
+                        <small class="text-muted">@ ${item.harga.toLocaleString()}</small>
+                        </div>
+                        <div class="d-flex align-items-center bg-white rounded-3 p-1">
+                        <button class="qty-btn" onclick="updateQty(${i},-1)">-</button>
+                        <span class="mx-2 fw-bold small">${item.qty}</span>
+                        <button class="qty-btn" onclick="updateQty(${i},1)">+</button>
+                        </div>
+                        <div class="fw-800 small text-end" style="width: 25%">Rp ${sub.toLocaleString()}</div>
+                        </div>
+                        ${noteInputHtml} 
+                        </div>`;
+                    });
+                    count.innerText = cart.length;
+                }
+
+                document.getElementById('subTotal').innerText = "Rp " + total.toLocaleString();
+                document.getElementById('totalPrice').innerText = "Rp " + total.toLocaleString();
+                document.getElementById('totalPrice').dataset.val = total;
+
+    // Pastikan jika sedang mode QRIS, input bayar terisi otomatis saat belanjaan berubah
+                if(document.getElementById('payQris').checked) {
+                    document.getElementById('inputPay').value = total;
+                }
+                calculateChange();
+            }
+
+// 4. PEMBAYARAN & QRIS LOGIC (Fungsi yang tadi error)
+            function togglePayMethod(method) {
+                const areaCash = document.getElementById('areaCash');
+                const areaQris = document.getElementById('areaQris');
+                const inputPay = document.getElementById('inputPay');
+                const textChange = document.getElementById('textChange');
+                const total = parseInt(document.getElementById('totalPrice').dataset.val) || 0;
+
+                if (method === 'cash') {
+                    areaCash.style.display = 'block';
+                    areaQris.style.display = 'none';
+        inputPay.value = ''; // Kosongkan saat pindah ke Tunai
+        textChange.innerText = "Rp 0";
+    } else {
+        areaCash.style.display = 'none';
+        areaQris.style.display = 'block';
+        inputPay.value = total; // Isi otomatis saat pindah ke QRIS
+        calculateChange();
+    }
+}
+
+function calculateChange() {
+    const total = parseInt(document.getElementById('totalPrice').dataset.val) || 0;
+    const pay = parseInt(document.getElementById('inputPay').value) || 0;
+    const change = pay - total;
+    document.getElementById('textChange').innerText = (pay >= total && total > 0) ? "Rp " + change.toLocaleString() : "Rp 0";
+}
+
+// 5. CHECKOUT & PRINT (Ganti fungsi ini)
+async function checkoutProcess() {
+    const totalPriceEl = document.getElementById('totalPrice');
+    const total = parseInt(totalPriceEl.dataset.val) || 0;
+    const pay = parseInt(document.getElementById('inputPay').value) || 0;
+    const name = document.getElementById('custName').value;
+    const isQris = document.getElementById('payQris').checked;
+
+    if (cart.length === 0) return alert("Keranjang masih kosong!");
+    if (!name) return alert("Nama pelanggan harus diisi!");
+    if (!isQris && (pay < total || isNaN(pay))) return alert("Uang pembayaran tidak cukup!");
+
+    // --- LOGIKA RIWAYAT PESANAN ---
+    const newOrder = {
+        id: Date.now(),
+        waktu: new Date().toLocaleString('id-ID'),
+        nama: name,
+        item: cart.map(i => `${i.nama} (x${i.qty})`).join(', '),
+        total: total,
+        metode: isQris ? 'QRIS' : 'Tunai'
+    };
+
+    // Ambil riwayat lama, tambahkan yang baru, lalu simpan kembali
+    let history = JSON.parse(localStorage.getItem('wj_history')) || [];
+    history.unshift(newOrder); // Tambahkan ke urutan paling atas
+    localStorage.setItem('wj_history', JSON.stringify(history));
+    // ------------------------------
+
+    omzet += total;
+    orders += 1;
+
+    try {
+        localStorage.setItem('wj_omzet', omzet);
+        localStorage.setItem('wj_orders', orders);
+    } catch (e) {
+        console.error("Gagal menyimpan ke localStorage:", e);
+    }
+
+    printReceipt();
+    updateUI(); 
+    renderHistory(); // Panggil fungsi render riwayat
+    resetForm();
+    
+    document.getElementById('payCash').checked = true;
+    togglePayMethod('cash');
+}
+function printReceipt() {
+    const name = document.getElementById('custName').value || "-";
+    const table = document.getElementById('tableNo').value || "-";
+    const total = document.getElementById('totalPrice').innerText;
+    const pay = parseInt(document.getElementById('inputPay').value) || 0;
+    const change = document.getElementById('textChange').innerText;
+    const orderType = document.getElementById('dineIn').checked ? "Dine In" : "Take Away";
+    const now = new Date().toLocaleString('id-ID');
+    const isQris = document.getElementById('payQris').checked;
+
+    let itemsHtml = '';
+    cart.forEach(item => {
+        itemsHtml += `<div class="receipt-item"><span>${item.nama} x${item.qty}</span><span>${(item.harga * item.qty).toLocaleString()}</span></div>
+        ${item.note ? `<div class="receipt-note">- ${item.note}</div>` : ''}`;
+    });
+
+    document.getElementById('receipt-print').innerHTML = `
+    <div class="receipt-header"><h5>WARUNG JUARA</h5><small>Jl. Gatot Subroto Sentang Kisaran Timur</small><br><small>${now}</small></div>
+    <div style="font-size: 12px; margin-bottom: 5px;">Nama: ${name} | Tipe: ${orderType}<br>Meja: ${table}</div>
+    <div style="border-top: 1px dashed #000; padding-top: 5px;">${itemsHtml}</div>
+    <div class="receipt-total">
+    <div class="receipt-item"><span>TOTAL</span><span>${total}</span></div>
+    ${!isQris ? `<div class="receipt-item"><span>BAYAR</span><span>Rp ${pay.toLocaleString()}</span></div><div class="receipt-item"><span>KEMBALI</span><span>${change}</span></div>` : `<div class="receipt-item"><span>STATUS</span><span>LUNAS (QRIS)</span></div>`}
+    </div>
+    <div class="receipt-footer"><p>Terima Kasih!</p></div>`;
+    
+    window.print();
+}
+
+// 6. OTHERS
+function resetForm() {
+    cart = [];
+    document.getElementById('inputPay').value = '';
+    document.getElementById('custName').value = '';
+    document.getElementById('tableNo').value = '';
+    renderCart();
+}
+
+function toggleTable(show) {
+    document.getElementById('tableNo').style.display = show ? 'block' : 'none';
+}
+
+function resetStats(type) {
+    if (confirm(`Yakin ingin menghapus data ini?`)) {
+        if (type === 'omzet') {
+            omzet = 0;
+            localStorage.setItem('wj_omzet', 0);
+            localStorage.removeItem('wj_history'); // Hapus riwayat jika omzet direset
+            renderHistory();
+        } else {
+            orders = 0;
+            localStorage.setItem('wj_orders', 0);
+        }
+        updateUI();
+    }
+}
+
+function renderHistory() {
+    const historyBody = document.getElementById('historyBody');
+    const history = JSON.parse(localStorage.getItem('wj_history')) || [];
+    
+    historyBody.innerHTML = history.map(order => `
+        <tr>
+        <td><small>${order.waktu}</small></td>
+        <td><strong>${order.nama}</strong></td>
+        <td><small>${order.item}</small></td>
+        <td>Rp ${order.total.toLocaleString('id-ID')}</td>
+        <td><span class="badge ${order.metode === 'QRIS' ? 'bg-info' : 'bg-success'}">${order.metode}</span></td>
+        </tr>
+        `).join('');
+}
+
+// Panggil fungsi ini saat halaman pertama kali dimuat
+document.addEventListener('DOMContentLoaded', renderHistory);
+
+function clearOrderHistory() {
+    // Konfirmasi ke pengguna sebelum menghapus
+    if (confirm("Apakah Anda yakin ingin menghapus semua riwayat pesanan? Data statistik (Omzet) tidak akan ikut terhapus.")) {
+        // Hapus item riwayat saja di localStorage
+        localStorage.removeItem('wj_history');
+        
+        // Refresh tampilan tabel riwayat
+        renderHistory();
+        
+        // Notifikasi sederhana (opsional)
+        alert("Riwayat telah dibersihkan.");
+    }
+}
+
+</script>
+</body>  
+</html>
